@@ -4,8 +4,20 @@ import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'
 
+import { apiRequest } from './services/api'
+
 function App() {
   const [count, setCount] = useState(0)
+  const [apiStatus, setApiStatus] = useState('Not tested')
+
+  async function testBackend() {
+    try {
+      const data = await apiRequest('/health')
+      setApiStatus(JSON.stringify(data))
+    } catch (error) {
+      setApiStatus(error.message)
+    }
+  }
 
   return (
     <>
@@ -115,6 +127,12 @@ function App() {
 
       <div className="ticks"></div>
       <section id="spacer"></section>
+
+      <button type="button" onClick={testBackend}>
+        Test Backend Connection
+      </button>
+
+      <p>Backend Status: {apiStatus}</p>
     </>
   )
 }
