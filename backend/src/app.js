@@ -3,12 +3,16 @@ import express from "express";
 import cors from "cors";
 import sendResponse from "./utils/apiResponse.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
+import authRoutes from "./modules/auth/auth.routes.js";
+import userRoutes from "./modules/users/user.routes.js";
 
 const app = express();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
 
 // Health check route
 app.get("/api/health", (req, res) => {

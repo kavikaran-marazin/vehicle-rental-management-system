@@ -68,6 +68,8 @@ Header:
 | POST | `/api/auth/register` | Public | Register a customer |
 | POST | `/api/auth/login` | Public | User login |
 | GET | `/api/auth/me` | Authenticated | Get current user |
+| POST | `/api/auth/logout` | Authenticated | End client authentication state |
+| DELETE | `/api/users/:id` | Admin | Delete a user |
 
 ### POST /api/auth/register
 
@@ -86,6 +88,8 @@ Proposed request:
 ```
 
 Response data should contain the created user's safe profile information. Never return `passwordHash`.
+
+Registration accepts `name`, `email`, `password` (at least 8 characters), `customerType` (`tourist` or `business`) and optional `phone`. Public registration always creates a Customer account; clients cannot assign privileged roles. It returns the created safe profile and a one-day JWT in `data.token`. Passwords are stored as bcrypt hashes.
 
 ### POST /api/auth/login
 
@@ -120,6 +124,10 @@ Purpose: Return the authenticated user's profile.
 
 Access: Authenticated users.
 
+### POST /api/auth/logout
+
+Requires a Bearer token and returns the standard success envelope. The client must remove its stored authentication state. Access tokens are stateless and remain valid until expiry; this endpoint does not revoke a copied token.
+
 ---
 
 ## 3. Users APIs
@@ -136,6 +144,8 @@ Notes:
 - Admin can manage user records according to the approved permission matrix.
 - Customers must not access another customer's private information.
 - Sensitive fields such as `passwordHash` must never be returned.
+- Implemented access: Admin lists and deletes users; Admin or the matching user ID can read/update that user's `name`, `email`, `phone` and `customerType`. Role and password changes are excluded from profile updates. Staff have no user-management access unless separately approved.
+- All endpoints use the standard `{ success, message, data }` response. Validation errors may include an `errors` array.
 
 ---
 
