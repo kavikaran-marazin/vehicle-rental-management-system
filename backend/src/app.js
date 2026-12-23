@@ -2,6 +2,7 @@ import errorMiddleware from "./middleware/errorMiddleware.js";
 import express from "express";
 import cors from "cors";
 import sendResponse from "./utils/apiResponse.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import userRoutes from "./modules/users/user.routes.js";
 
@@ -22,6 +23,10 @@ app.get("/api/health", (req, res) => {
   );
 });
 
+
+
+// Payment Routes
+app.use("/api/payments", paymentRoutes);
 
 
 // Error handling middleware
