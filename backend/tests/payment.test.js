@@ -22,6 +22,14 @@ jest.unstable_mockModule("../src/models/User.js", () => ({
   }
 }));
 
+jest.unstable_mockModule("../src/models/Booking.js", () => ({
+  default: {
+    findById: jest.fn()
+  },
+  BOOKING_ITEM_STATUSES: ["pending", "approved", "rejected", "cancelled", "returned"],
+  BOOKING_STATUSES: ["pending", "approved", "partially_approved", "rejected", "cancelled", "returned"]
+}));
+
 jest.unstable_mockModule("../src/models/Payment.js", () => ({
   default: MockPayment,
   SUPPORTED_CURRENCIES: ["LKR", "USD"],
