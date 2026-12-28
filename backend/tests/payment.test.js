@@ -1,16 +1,26 @@
 import { jest } from "@jest/globals";
+import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import request from "supertest";
+
+process.env.JWT_SECRET = "payment-test-secret";
 
 const mockCreate = jest.fn();
 const mockFind = jest.fn();
 const mockFindById = jest.fn();
+const mockUserFindById = jest.fn();
 
 const MockPayment = {
   create: mockCreate,
   find: mockFind,
   findById: mockFindById
 };
+
+jest.unstable_mockModule("../src/models/User.js", () => ({
+  default: {
+    findById: mockUserFindById
+  }
+}));
 
 jest.unstable_mockModule("../src/models/Payment.js", () => ({
   default: MockPayment,
@@ -31,6 +41,12 @@ const customerId = new mongoose.Types.ObjectId().toString();
 const otherCustomerId = new mongoose.Types.ObjectId().toString();
 const bookingId = new mongoose.Types.ObjectId().toString();
 const paymentId = new mongoose.Types.ObjectId().toString();
+
+const authorizeAs = (id, role) => {
+  mockUserFindById.mockResolvedValue({ _id: id, id, role });
+  const token = jwt.sign({ sub: id, role }, process.env.JWT_SECRET);
+  return { Authorization: `Bearer ${token}` };
+};
 
 describe("Payment Management API", () => {
   beforeEach(() => {
@@ -63,8 +79,7 @@ describe("Payment Management API", () => {
 
     const res = await request(app)
       .post("/api/payments")
-      .set("x-user-id", customerId)
-      .set("x-user-role", "customer")
+      .set(authorizeAs(customerId, "customer"))
       .send({
         bookingId,
         amount: 15000,
@@ -90,8 +105,7 @@ describe("Payment Management API", () => {
   test("returns 400 for invalid amount or invalid paymentMethod", async () => {
     const res = await request(app)
       .post("/api/payments")
-      .set("x-user-id", customerId)
-      .set("x-user-role", "customer")
+      .set(authorizeAs(customerId, "customer"))
       .send({
         bookingId,
         amount: -50,
@@ -112,8 +126,7 @@ describe("Payment Management API", () => {
 
     const res = await request(app)
       .get(`/api/payments/booking/${bookingId}`)
-      .set("x-user-id", customerId)
-      .set("x-user-role", "customer");
+      .set(authorizeAs(customerId, "customer"));
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -131,8 +144,7 @@ describe("Payment Management API", () => {
 
     const res = await request(app)
       .get(`/api/payments/${paymentId}`)
-      .set("x-user-id", customerId)
-      .set("x-user-role", "customer");
+      .set(authorizeAs(customerId, "customer"));
 
     expect(res.status).toBe(403);
     expect(res.body.success).toBe(false);
@@ -141,8 +153,7 @@ describe("Payment Management API", () => {
   test("forbids customer from updating payment status", async () => {
     const res = await request(app)
       .patch(`/api/payments/${paymentId}/status`)
-      .set("x-user-id", customerId)
-      .set("x-user-role", "customer")
+      .set(authorizeAs(customerId, "customer"))
       .send({ paymentStatus: "completed" });
 
     expect(res.status).toBe(403);
@@ -164,8 +175,7 @@ describe("Payment Management API", () => {
 
     const res = await request(app)
       .patch(`/api/payments/${paymentId}/status`)
-      .set("x-user-id", otherCustomerId)
-      .set("x-user-role", "admin")
+      .set(authorizeAs(otherCustomerId, "admin"))
       .send({ paymentStatus: "completed" });
 
     expect(res.status).toBe(200);
@@ -184,8 +194,7 @@ describe("Payment Management API", () => {
 
     const res = await request(app)
       .patch(`/api/payments/${paymentId}/status`)
-      .set("x-user-id", otherCustomerId)
-      .set("x-user-role", "admin")
+      .set(authorizeAs(otherCustomerId, "admin"))
       .send({ paymentStatus: "pending" });
 
     expect(res.status).toBe(400);

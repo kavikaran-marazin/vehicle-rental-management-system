@@ -12,8 +12,16 @@ const mockVehicle = {
     findByIdAndDelete: jest.fn()
 };
 
-jest.unstable_mockModule('../src/modules/vehicles/Vehicle.js', () => ({
+const mockUser = {
+    findById: jest.fn()
+};
+
+jest.unstable_mockModule('../src/models/Vehicle.js', () => ({
     default: mockVehicle
+}));
+
+jest.unstable_mockModule('../src/models/User.js', () => ({
+    default: mockUser
 }));
 
 const { default: app } = await import('../src/app.js');
@@ -40,7 +48,10 @@ const storedVehicle = {
     updatedAt: '2026-12-16T00:00:00.000Z'
 };
 
-const tokenFor = (role) => jwt.sign({ id: '507f191e810c19729de860ea', role }, process.env.JWT_SECRET);
+const tokenFor = (role) => {
+    mockUser.findById.mockResolvedValue({ _id: '507f191e810c19729de860ea', role });
+    return jwt.sign({ sub: '507f191e810c19729de860ea', role }, process.env.JWT_SECRET);
+};
 
 const authorize = (role) => ({ Authorization: `Bearer ${tokenFor(role)}` });
 
@@ -99,7 +110,8 @@ describe('Vehicle Management API', () => {
         expect(response.status).toBe(409);
         expect(response.body).toEqual({
             success: false,
-            message: 'registrationNumber already exists'
+            message: 'registrationNumber already exists',
+            data: null
         });
     });
 
@@ -239,7 +251,7 @@ describe('Vehicle Management API', () => {
             .send(validVehicle);
 
         expect(response.status).toBe(403);
-        expect(response.body.message).toBe('You are not authorized to perform this action');
+        expect(response.body.message).toBe('You are not authorised to perform this action');
     });
 
     test('rejects staff role from deleting vehicles', async () => {

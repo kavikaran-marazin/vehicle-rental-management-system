@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import request from "supertest";
 import app from "../src/app.js";
-import User from "../src/modules/users/user.model.js";
+import User from "../src/models/User.js";
 
 const integration = process.env.MONGO_TEST_URI ? describe : describe.skip;
 

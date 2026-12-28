@@ -8,7 +8,7 @@ const mockUser = {
   findById: jest.fn(),
 };
 
-jest.unstable_mockModule("../src/modules/users/user.model.js", () => ({
+jest.unstable_mockModule("../src/models/User.js", () => ({
   default: mockUser,
 }));
 

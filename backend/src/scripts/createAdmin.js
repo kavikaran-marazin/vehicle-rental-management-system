@@ -1,7 +1,7 @@
 import "dotenv/config";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-import User from "../modules/users/user.model.js";
+import User from "../models/User.js";
 
 const createAdmin = async () => {
   try {

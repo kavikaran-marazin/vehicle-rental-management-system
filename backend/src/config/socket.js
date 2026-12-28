@@ -1,6 +1,6 @@
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
-import User from "../modules/users/user.model.js";
+import User from "../models/User.js";
 
 export const SOCKET_EVENTS = Object.freeze({
   BOOKING_STATUS_UPDATED: "booking:statusUpdated",

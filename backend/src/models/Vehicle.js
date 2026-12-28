@@ -84,7 +84,6 @@ const vehicleSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
-vehicleSchema.index({ registrationNumber: 1 }, { unique: true });
 vehicleSchema.index({ category: 1 });
 vehicleSchema.index({ status: 1 });
 

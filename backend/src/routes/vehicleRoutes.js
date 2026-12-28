@@ -1,19 +1,20 @@
 import express from "express";
-import validateRequest from "../../middleware/validateRequest.js";
-import { authenticate, authorizeRoles } from "../../middleware/authMiddleware.js";
+import validateRequest from "../middleware/validateRequest.js";
+import authenticate from "../middleware/authenticate.js";
+import authorizeRoles from "../middleware/authorizeRoles.js";
 import {
     addVehicle,
     deleteVehicle,
     getAllVehicles,
     getVehicleById,
     updateVehicle
-} from "./vehicle.controller.js";
+} from "../controllers/vehicleController.js";
 import {
     createVehicleValidator,
     listVehiclesValidator,
     updateVehicleValidator,
     vehicleIdValidator
-} from "./vehicle.validators.js";
+} from "../validators/vehicleValidator.js";
 
 const router = express.Router();
 

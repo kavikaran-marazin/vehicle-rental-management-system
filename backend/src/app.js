@@ -3,8 +3,9 @@ import express from "express";
 import cors from "cors";
 import sendResponse from "./utils/apiResponse.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
-import authRoutes from "./modules/auth/auth.routes.js";
-import userRoutes from "./modules/users/user.routes.js";
+import authRoutes from "./routes/authRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
+import vehicleRoutes from "./routes/vehicleRoutes.js";
 
 const app = express();
 
@@ -23,11 +24,9 @@ app.get("/api/health", (req, res) => {
   );
 });
 
-
-
-// Payment Routes
+// Payment & Vehicle Routes
 app.use("/api/payments", paymentRoutes);
-
+app.use("/api/vehicles", vehicleRoutes);
 
 // Error handling middleware
 app.use(errorMiddleware);

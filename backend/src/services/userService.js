@@ -1,4 +1,4 @@
-import User from "./user.model.js";
+import User from "../models/User.js";
 
 export const publicUser = (user) => ({
   id: user._id.toString(), name: user.name, email: user.email,
