@@ -5,6 +5,7 @@ import sendResponse from "./utils/apiResponse.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import userRoutes from "./modules/users/user.routes.js";
+import bookingRoutes from "./modules/bookings/booking.routes.js";
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.get("/api/health", (req, res) => {
 
 // Payment Routes
 app.use("/api/payments", paymentRoutes);
+app.use("/api/bookings", bookingRoutes);
 
 
 // Error handling middleware
