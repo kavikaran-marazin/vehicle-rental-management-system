@@ -1,17 +1,23 @@
-import errorMiddleware from "./middleware/errorMiddleware.js";
+
 import express from "express";
 import cors from "cors";
 import sendResponse from "./utils/apiResponse.js";
+import errorMiddleware from "./middleware/errorMiddleware.js";
+
+// Authentication & User Management
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+
+// Other Team Modules
 import vehicleRoutes from "./routes/vehicleRoutes.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import verificationRoutes from "./routes/verificationRoutes.js";
 import inspectionRoutes from "./routes/inspectionRoutes.js";
 import maintenanceRoutes from "./routes/maintenanceRoutes.js";
-import notificationRoutes from "./routes/notificationRoutes.js";
 import trackingRoutes from "./routes/trackingRoutes.js";
+// Notifications
+import notificationRoutes from "./routes/notificationRoutes.js";
 
 const app = express();
 
@@ -19,7 +25,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Health check route
+// Health Check
 app.get("/api/health", (req, res) => {
   return sendResponse(
     res,
@@ -28,7 +34,7 @@ app.get("/api/health", (req, res) => {
   );
 });
 
-// Domain Routes
+// API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/vehicles", vehicleRoutes);
@@ -40,8 +46,7 @@ app.use("/api/maintenance", maintenanceRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/tracking", trackingRoutes);
 
-
-// Error handling middleware
+// Error Handling
 app.use(errorMiddleware);
 
 export default app;
