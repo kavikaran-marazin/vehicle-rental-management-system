@@ -8,7 +8,7 @@ import {
   notifyVerificationRejected,
   notifyVerificationSubmitted,
 } from "../src/modules/notifications/notification.service.js";
-import User from "../src/modules/users/user.model.js";
+import User from "../src/models/User.js";
 
 const integration = process.env.MONGO_TEST_URI ? describe : describe.skip;
 

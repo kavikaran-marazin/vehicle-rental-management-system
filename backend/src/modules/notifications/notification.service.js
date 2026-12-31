@@ -1,5 +1,5 @@
 import Notification from "./notification.model.js";
-import User from "../users/user.model.js";
+import User from "../../models/User.js";
 
 const createHttpError = (statusCode, message) => {
   const error = new Error(message);

@@ -5,7 +5,7 @@ import jwt from 'jsonwebtoken';
 import bookingRoutes from '../src/modules/bookings/booking.routes.js';
 import errorMiddleware from '../src/middleware/errorMiddleware.js';
 import Booking from '../src/modules/bookings/booking.model.js';
-import User from '../src/modules/users/user.model.js';
+import User from '../src/models/User.js';
 import Vehicle from '../src/modules/vehicles/Vehicle.js';
 
 const app = express();
