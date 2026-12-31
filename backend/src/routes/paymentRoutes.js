@@ -1,6 +1,7 @@
 import express from "express";
 import validateRequest from "../middleware/validateRequest.js";
-import { requireAuth, requireRole } from "../middleware/authPlaceholder.js";
+import authenticate from "../middleware/authenticate.js";
+import authorizeRoles from "../middleware/authorizeRoles.js";
 import {
   createPayment,
   getMyPayments,
@@ -18,10 +19,10 @@ import {
 
 const router = express.Router();
 
-router.use(requireAuth);
+router.use(authenticate);
 
 router.post("/", createPaymentValidator, validateRequest, createPayment);
-router.get("/", requireRole("admin", "staff"), listPayments);
+router.get("/", authorizeRoles("admin", "staff"), listPayments);
 router.get("/my", getMyPayments);
 router.get(
   "/booking/:bookingId",
@@ -32,7 +33,7 @@ router.get(
 router.get("/:id", paymentIdParamValidator, validateRequest, getPaymentById);
 router.patch(
   "/:id/status",
-  requireRole("admin", "staff"),
+  authorizeRoles("admin", "staff"),
   updatePaymentStatusValidator,
   validateRequest,
   updatePaymentStatus
