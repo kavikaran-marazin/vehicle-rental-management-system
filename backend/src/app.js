@@ -6,6 +6,7 @@ import paymentRoutes from "./routes/paymentRoutes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import userRoutes from "./modules/users/user.routes.js";
 import verificationRoutes from "./modules/verification/verificationDocument.routes.js";
+import inspectionRoutes from "./modules/inspections/vehicleInspection.routes.js";
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/verification-documents", verificationRoutes);
+app.use("/api/inspections", inspectionRoutes);
 
 // Health check route
 app.get("/api/health", (req, res) => {
@@ -25,11 +27,8 @@ app.get("/api/health", (req, res) => {
   );
 });
 
-
-
 // Payment Routes
 app.use("/api/payments", paymentRoutes);
-
 
 // Error handling middleware
 app.use(errorMiddleware);
