@@ -12,6 +12,9 @@ import inspectionRoutes from "./routes/inspectionRoutes.js";
 import maintenanceRoutes from "./routes/maintenanceRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import trackingRoutes from "./routes/trackingRoutes.js";
+import authRoutes from "./modules/auth/auth.routes.js";
+import userRoutes from "./modules/users/user.routes.js";
+import bookingRoutes from "./modules/bookings/booking.routes.js";
 
 const app = express();
 
@@ -39,6 +42,8 @@ app.use("/api/inspections", inspectionRoutes);
 app.use("/api/maintenance", maintenanceRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/tracking", trackingRoutes);
+app.use("/api/bookings", bookingRoutes);
+
 
 // Error handling middleware
 app.use(errorMiddleware);
