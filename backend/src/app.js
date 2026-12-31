@@ -16,7 +16,6 @@ import verificationRoutes from "./routes/verificationRoutes.js";
 import inspectionRoutes from "./routes/inspectionRoutes.js";
 import maintenanceRoutes from "./routes/maintenanceRoutes.js";
 import trackingRoutes from "./routes/trackingRoutes.js";
-
 // Notifications
 import notificationRoutes from "./routes/notificationRoutes.js";
 
