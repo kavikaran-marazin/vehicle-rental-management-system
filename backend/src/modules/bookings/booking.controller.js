@@ -20,7 +20,7 @@ function oneAtATime(task) {
   return result;
 }
 
-function updateSummary(booking) {
+export function updateSummary(booking) {
   const has = (s) => booking.bookingItems.some((i) => i.itemStatus === s);
   if (has('pending')) booking.overallStatus = 'pending';
   else if (has('approved')) {
@@ -183,6 +183,49 @@ async function cancelBooking(req) {
   return booking.save();
 }
 
+async function updateItemDates(req) {
+  const booking = await findBooking(req);
+  const item = booking.bookingItems.id(req.params.itemId);
+  if (!item) throw fail(404, 'Booking item not found');
+  if (item.itemStatus !== 'pending') throw fail(409, 'Only pending items can be changed');
+
+  const [changes] = readItems({ bookingItems: [{ ...req.body, vehicleId: item.vehicleId }] });
+  const { startDate, endDate } = changes;
+
+  const clash = booking.bookingItems.some(
+    (other) =>
+      other.id !== item.id &&
+      String(other.vehicleId) === String(item.vehicleId) &&
+      ['pending', 'approved'].includes(other.itemStatus) &&
+      other.startDate < endDate &&
+      other.endDate > startDate
+  );
+  const vehicle = await Vehicle.findById(item.vehicleId);
+  if (
+    clash ||
+    !vehicle ||
+    BLOCKED.includes(vehicle.status) ||
+    !(await isAvailable(item.vehicleId, startDate, endDate, booking._id))
+  ) {
+    throw fail(409, 'Vehicle is not available for these dates');
+  }
+
+  item.startDate = startDate;
+  item.endDate = endDate;
+  item.price = Math.ceil((endDate - startDate) / DAY) * vehicle.rentalPrice;
+  updateSummary(booking);
+  return booking.save();
+}
+
+async function deleteBooking(req) {
+  const booking = await findBooking(req);
+  if (!['cancelled', 'rejected', 'expired'].includes(booking.overallStatus)) {
+    throw fail(409, 'Only cancelled, rejected or expired bookings can be deleted');
+  }
+  await booking.deleteOne();
+  return booking;
+}
+
 const handle = (action, message, code = 200) => async (req, res) => {
   let data;
   try {
@@ -204,3 +247,5 @@ export const all = handle(getAllBookings, 'Bookings found');
 export const one = handle(findBooking, 'Booking found');
 export const itemStatus = handle(updateItemStatus, 'Booking item updated');
 export const cancel = handle(cancelBooking, 'Booking cancelled');
+export const editDates = handle(updateItemDates, 'Booking dates updated');
+export const remove = handle(deleteBooking, 'Booking deleted');

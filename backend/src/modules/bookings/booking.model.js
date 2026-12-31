@@ -2,7 +2,6 @@ import mongoose from 'mongoose';
 
 const statuses = ['pending', 'approved', 'rejected', 'cancelled', 'completed', 'expired'];
 
-// one vehicle inside a booking
 const itemSchema = new mongoose.Schema({
   vehicleId: { type: mongoose.Schema.Types.ObjectId, ref: 'Vehicle', required: true },
   startDate: { type: Date, required: true },

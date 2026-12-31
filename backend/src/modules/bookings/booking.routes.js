@@ -8,9 +8,11 @@ router.use(authenticate);
 
 router.post('/', authorizeRoles('customer'), controller.create);
 router.get('/', authorizeRoles('admin', 'staff'), controller.all);
-router.get('/my', authorizeRoles('customer'), controller.mine); // must be above /:id
+router.get('/my', authorizeRoles('customer'), controller.mine); 
 router.get('/:id', controller.one);
 router.patch('/:id/items/:itemId/status', authorizeRoles('admin', 'staff'), controller.itemStatus);
 router.post('/:id/cancel', authorizeRoles('customer', 'admin', 'staff'), controller.cancel);
+router.patch('/:id/items/:itemId', authorizeRoles('customer'), controller.editDates);
+router.delete('/:id', authorizeRoles('customer', 'admin'), controller.remove);
 
 export default router;

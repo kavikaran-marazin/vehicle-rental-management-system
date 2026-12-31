@@ -186,6 +186,9 @@ Exact query parameters and filtering rules must be agreed before implementation.
 | GET | `/api/bookings/:id` | Owner/Authorised Admin/Staff | Get booking details |
 | PATCH | `/api/bookings/:id/items/:itemId/status` | Authorised Admin/Staff | Approve or reject a booking item |
 | POST | `/api/bookings/:id/cancel` | Customer/Authorised Staff | Request cancellation |
+| GET | `/api/bookings` | Admin/Staff | View all bookings |
+| PATCH | `/api/bookings/:id/items/:itemId` | Customer (owner) | Change dates of a pending item |
+| DELETE | `/api/bookings/:id` | Owner/Admin | Delete a cancelled, rejected or expired booking |
 
 ### POST /api/bookings
 
