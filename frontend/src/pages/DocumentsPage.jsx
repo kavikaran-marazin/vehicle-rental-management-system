@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { apiRequest } from "../services/api";
+import InspectionsPage from "./InspectionsPage";
 
 const path = "/verification-documents";
 const toBody = (form) => JSON.stringify(Object.fromEntries(new FormData(form)));
@@ -108,6 +109,7 @@ export default function DocumentsPage() {
           </li>
         ))}
       </ul>
+      {!isCustomer && <InspectionsPage token={session.token} />}
     </div>
   );
 }
