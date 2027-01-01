@@ -2,20 +2,22 @@ import { useState } from "react";
 import { apiRequest } from "../services/api";
 
 const path = "/verification-documents";
+const toBody = (form) => JSON.stringify(Object.fromEntries(new FormData(form)));
 
 export default function DocumentsPage() {
-  const [token, setToken] = useState("");
+  const [session, setSession] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [message, setMessage] = useState("");
 
-  const auth = (t = token) => ({ Authorization: `Bearer ${t}` });
+  async function call(url, options = {}, token = session?.token) {
+    return apiRequest(url, { ...options, headers: { Authorization: `Bearer ${token}` } });
+  }
 
-  async function loadDocuments(t) {
-    const result = await apiRequest(path, { headers: auth(t) });
+  async function load(token) {
+    const result = await call(path, {}, token);
     setDocuments(result.data);
   }
 
-  // Runs an action and shows the error if it fails
   async function run(action) {
     try {
       setMessage("");
@@ -25,35 +27,41 @@ export default function DocumentsPage() {
     }
   }
 
-  // Temporary login, until the team's login page is ready
   function login(event) {
     event.preventDefault();
-    const body = JSON.stringify(Object.fromEntries(new FormData(event.target)));
+    const body = toBody(event.target);
     run(async () => {
       const result = await apiRequest("/auth/login", { method: "POST", body });
-      setToken(result.data.token);
-      await loadDocuments(result.data.token);
+      setSession({ token: result.data.token, role: result.data.user.role });
+      await load(result.data.token);
     });
   }
 
   function upload(event) {
     event.preventDefault();
-    const body = JSON.stringify(Object.fromEntries(new FormData(event.target)));
+    const body = toBody(event.target);
     run(async () => {
-      await apiRequest(path, { method: "POST", headers: auth(), body });
-      await loadDocuments();
-      setMessage("Document submitted");
+      await call(path, { method: "POST", body });
+      await load();
     });
   }
 
   function remove(id) {
     run(async () => {
-      await apiRequest(`${path}/${id}`, { method: "DELETE", headers: auth() });
-      await loadDocuments();
+      await call(`${path}/${id}`, { method: "DELETE" });
+      await load();
     });
   }
 
-  if (!token) {
+  function review(id, verificationStatus) {
+    run(async () => {
+      const body = JSON.stringify({ verificationStatus });
+      await call(`${path}/${id}/review`, { method: "PATCH", body });
+      await load();
+    });
+  }
+
+  if (!session) {
     return (
       <form onSubmit={login}>
         <h2>Test login</h2>
@@ -65,24 +73,38 @@ export default function DocumentsPage() {
     );
   }
 
+  const isCustomer = session.role === "customer";
+
   return (
     <div>
-      <h2>My documents</h2>
-      <form onSubmit={upload}>
-        <select name="documentType">
-          <option value="nic">NIC</option>
-          <option value="passport">Passport</option>
-          <option value="driving_licence">Driving licence</option>
-        </select>
-        <input name="fileReference" placeholder="File name" required />
-        <button>Submit</button>
-      </form>
+      <h2>{isCustomer ? "My documents" : "Review documents"}</h2>
+      <button onClick={() => { setSession(null); setDocuments([]); }}>Log out</button>
+
+      {isCustomer && (
+        <form onSubmit={upload}>
+          <select name="documentType">
+            <option value="nic">NIC</option>
+            <option value="passport">Passport</option>
+            <option value="driving_licence">Driving licence</option>
+          </select>
+          <input name="fileReference" placeholder="File name" required />
+          <button>Submit</button>
+        </form>
+      )}
+
       <p>{message}</p>
       <ul>
         {documents.map((doc) => (
           <li key={doc._id}>
             {doc.documentType} | {doc.fileReference} | {doc.verificationStatus}{" "}
-            <button onClick={() => remove(doc._id)}>Delete</button>
+            {isCustomer ? (
+              <button onClick={() => remove(doc._id)}>Delete</button>
+            ) : (
+              <>
+                <button onClick={() => review(doc._id, "approved")}>Approve</button>
+                <button onClick={() => review(doc._id, "rejected")}>Reject</button>
+              </>
+            )}
           </li>
         ))}
       </ul>
