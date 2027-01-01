@@ -1,4 +1,5 @@
 import VerificationDocument from "./verificationDocument.model.js";
+import { documentsChanged } from "../../socket.js";
 
 const send = (res, code, message, data = null) =>
   res.status(code).json({ success: code < 400, message, data });
@@ -23,6 +24,7 @@ const ownerFilter = (req) =>
 export const createDocument = handle(async (req, res) => {
   const { documentType, fileReference } = req.body;
   const document = await VerificationDocument.create({ userId: req.user._id, documentType, fileReference });
+  documentsChanged(document.userId);
   send(res, 201, "Document submitted", document);
 });
 
@@ -41,6 +43,7 @@ export const updateDocument = handle(async (req, res) => {
   document.set({ documentType, fileReference, verificationStatus: "pending" });
   document.set({ reviewedBy: undefined, reviewedAt: undefined, reviewNote: undefined });
   await document.save();
+  documentsChanged(document.userId);
   send(res, 200, "Document updated", document);
 });
 
@@ -48,6 +51,7 @@ export const updateDocument = handle(async (req, res) => {
 export const deleteDocument = handle(async (req, res) => {
   const document = await VerificationDocument.findOneAndDelete(ownerFilter(req));
   if (!document) return send(res, 404, "Document not found");
+  documentsChanged(document.userId);
   send(res, 200, "Document deleted");
 });
 
@@ -63,5 +67,6 @@ export const reviewDocument = handle(async (req, res) => {
     { new: true, runValidators: true },
   );
   if (!document) return send(res, 404, "Document not found");
+  documentsChanged(document.userId);
   send(res, 200, "Document reviewed", document);
 });

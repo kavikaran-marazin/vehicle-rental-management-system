@@ -1,14 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { io } from "socket.io-client";
 import { apiRequest } from "../services/api";
 import InspectionsPage from "./InspectionsPage";
 
 const path = "/verification-documents";
+const socketUrl = import.meta.env.VITE_API_URL.replace(/\/api$/, "");
 const toBody = (form) => JSON.stringify(Object.fromEntries(new FormData(form)));
 
 export default function DocumentsPage() {
   const [session, setSession] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [message, setMessage] = useState("");
+
+  // Live update: reload the list when the server says it changed
+  useEffect(() => {
+    if (!session) return;
+    const socket = io(socketUrl, { auth: { token: session.token } });
+    socket.on("documents:changed", () => {
+      apiRequest(path, { headers: { Authorization: `Bearer ${session.token}` } })
+        .then((result) => setDocuments(result.data))
+        .catch((error) => setMessage(error.message));
+    });
+    return () => socket.disconnect();
+  }, [session]);
 
   async function call(url, options = {}, token = session?.token) {
     return apiRequest(url, { ...options, headers: { Authorization: `Bearer ${token}` } });

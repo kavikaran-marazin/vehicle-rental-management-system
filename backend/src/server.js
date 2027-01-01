@@ -1,7 +1,7 @@
-
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import app from "./app.js";
+import { initSocket } from "./socket.js";
 
 dotenv.config();
 
@@ -11,9 +11,10 @@ const startServer = async () => {
   try {
     await connectDB();
 
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
+    initSocket(server);
   } catch (error) {
     console.error("Server startup failed:", error.message);
     process.exit(1);
