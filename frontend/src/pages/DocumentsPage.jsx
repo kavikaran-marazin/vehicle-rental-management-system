@@ -11,6 +11,7 @@ export default function DocumentsPage() {
   const [session, setSession] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [message, setMessage] = useState("");
+  const [editing, setEditing] = useState(null);
 
   // Live update: reload the list when the server says it changed
   useEffect(() => {
@@ -52,11 +53,22 @@ export default function DocumentsPage() {
     });
   }
 
-  function upload(event) {
+  function logout() {
+    setSession(null);
+    setDocuments([]);
+    setEditing(null);
+  }
+
+  // Creates a new document, or updates the one being edited
+  function save(event) {
     event.preventDefault();
-    const body = toBody(event.target);
+    const form = event.target;
+    const body = toBody(form);
     run(async () => {
-      await call(path, { method: "POST", body });
+      const url = editing ? `${path}/${editing._id}` : path;
+      await call(url, { method: editing ? "PUT" : "POST", body });
+      setEditing(null);
+      form.reset();
       await load();
     });
   }
@@ -64,6 +76,7 @@ export default function DocumentsPage() {
   function remove(id) {
     run(async () => {
       await call(`${path}/${id}`, { method: "DELETE" });
+      if (editing?._id === id) setEditing(null);
       await load();
     });
   }
@@ -93,17 +106,18 @@ export default function DocumentsPage() {
   return (
     <div>
       <h2>{isCustomer ? "My documents" : "Review documents"}</h2>
-      <button onClick={() => { setSession(null); setDocuments([]); }}>Log out</button>
+      <button onClick={logout}>Log out</button>
 
       {isCustomer && (
-        <form onSubmit={upload}>
-          <select name="documentType">
+        <form key={editing?._id ?? "new"} onSubmit={save}>
+          <select name="documentType" defaultValue={editing?.documentType ?? "nic"}>
             <option value="nic">NIC</option>
             <option value="passport">Passport</option>
             <option value="driving_licence">Driving licence</option>
           </select>
-          <input name="fileReference" placeholder="File name" required />
-          <button>Submit</button>
+          <input name="fileReference" placeholder="File name" defaultValue={editing?.fileReference ?? ""} required />
+          <button>{editing ? "Save changes" : "Submit"}</button>
+          {editing && <button type="button" onClick={() => setEditing(null)}>Cancel</button>}
         </form>
       )}
 
@@ -113,7 +127,12 @@ export default function DocumentsPage() {
           <li key={doc._id}>
             {doc.documentType} | {doc.fileReference} | {doc.verificationStatus}{" "}
             {isCustomer ? (
-              <button onClick={() => remove(doc._id)}>Delete</button>
+              <>
+                {doc.verificationStatus !== "approved" && (
+                  <button onClick={() => setEditing(doc)}>Edit</button>
+                )}
+                <button onClick={() => remove(doc._id)}>Delete</button>
+              </>
             ) : (
               <>
                 <button onClick={() => review(doc._id, "approved")}>Approve</button>
