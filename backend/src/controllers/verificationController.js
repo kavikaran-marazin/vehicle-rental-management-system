@@ -34,3 +34,20 @@ export const reviewDocument = async (req, res, next) => {
     return next(error);
   }
 };
+export const updateDocument = async (req, res, next) => {
+  try {
+    const document = await verificationService.updateVerificationDocument(req.params.id, req.body, req.user._id);
+    return sendResponse(res, 200, "Verification document updated", document);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const deleteDocument = async (req, res, next) => {
+  try {
+    await verificationService.deleteVerificationDocument(req.params.id, req.user._id);
+    return sendResponse(res, 200, "Verification document deleted");
+  } catch (error) {
+    return next(error);
+  }
+};
