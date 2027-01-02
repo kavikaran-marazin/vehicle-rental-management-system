@@ -41,3 +41,23 @@ export const createInspection = async (payload, inspectorId) => {
 export const getInspectionsByBookingId = async (bookingId) => {
   return Inspection.find({ bookingId }).sort({ createdAt: -1 });
 };
+export const updateInspection = async (inspectionId, payload = {}) => {
+  const inspection = await Inspection.findById(inspectionId);
+  if (!inspection) throw createHttpError(404, "Inspection not found");
+
+  const fields = ["type", "mileage", "fuelLevel", "conditionNotes", "damageReported", "damageDescription"];
+  fields.forEach((field) => {
+    if (payload[field] !== undefined) inspection[field] = payload[field];
+  });
+  await inspection.save();
+
+  if (payload.damageReported !== undefined && inspection.damageReported) {
+    await Vehicle.findByIdAndUpdate(inspection.vehicleId, { status: "maintenance" });
+  }
+  return inspection;
+};
+
+export const deleteInspection = async (inspectionId) => {
+  const inspection = await Inspection.findByIdAndDelete(inspectionId);
+  if (!inspection) throw createHttpError(404, "Inspection not found");
+};

@@ -19,3 +19,20 @@ export const getInspectionsByBooking = async (req, res, next) => {
     return next(error);
   }
 };
+export const updateInspection = async (req, res, next) => {
+  try {
+    const inspection = await inspectionService.updateInspection(req.params.id, req.body);
+    return sendResponse(res, 200, "Inspection updated successfully", inspection);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const deleteInspection = async (req, res, next) => {
+  try {
+    await inspectionService.deleteInspection(req.params.id);
+    return sendResponse(res, 200, "Inspection deleted successfully");
+  } catch (error) {
+    return next(error);
+  }
+};
