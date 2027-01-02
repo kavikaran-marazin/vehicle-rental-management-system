@@ -107,3 +107,17 @@ export const reviewVerificationDocument = async (documentId, { status, reviewNot
 
   return document;
 };
+export const updateVerificationDocument = async (documentId, payload, customerId) => {
+  const document = await VerificationDocument.findOne({ _id: documentId, customerId });
+  if (!document) throw createHttpError(404, "Verification document not found");
+  if (document.status === "approved") throw createHttpError(409, "Approved documents cannot be changed");
+
+  const { documentType, documentNumber, documentUrl } = payload;
+  document.set({ documentType, documentNumber, documentUrl, status: "pending", reviewNote: "", reviewedBy: null, reviewedAt: null });
+  return document.save();
+};
+
+export const deleteVerificationDocument = async (documentId, customerId) => {
+  const document = await VerificationDocument.findOneAndDelete({ _id: documentId, customerId });
+  if (!document) throw createHttpError(404, "Verification document not found");
+};
